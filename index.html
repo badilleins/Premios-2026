@@ -103,6 +103,7 @@ li small b{font-size:17px;color:var(--ink)}
 .pal .heads .head{width:46px;border-width:2px}
 .best{display:flex;justify-content:center;gap:14px;margin:22px 0 8px}.best .doll{width:130px;padding-top:88px;margin:0}.best .doll .head{width:98px;margin-left:-49px}
 dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);padding:20px;width:min(300px,calc(100vw - 32px))}
+#ep .head{width:120px;margin:14px auto}#ed .row{justify-content:center}#ed>.row button{padding:6px 12px;font-size:15px}#ed form{display:block}#ee{min-height:26px;margin:4px 0;font-weight:600;color:var(--deep)}
 dialog::backdrop{background:#36060fb3}
 #cf{position:relative;width:260px;height:260px;margin:12px 0;overflow:hidden;border-radius:50%;background:#eaa9b3;touch-action:none;cursor:grab}
 #ci{position:absolute;left:0;top:0;max-width:none;user-select:none}
@@ -119,7 +120,7 @@ footer{text-align:center;padding:0 16px 28px}
 <nav aria-label="Secciones">
 <button data-v="montar">Preparar</button><button data-v="votar">Votar</button><button data-v="gala">Gala</button>
 </nav>
-<div id="sim" role="region" aria-label="Simulación" hidden><p><b>Simulación.</b> Los votos son inventados y no se guarda nada. Toca un muñeco que no haya votado, entra con el código DEMO y vota.</p><div class="row"><button class="alt" id="sa"></button><button id="sx">Salir</button></div></div>
+<div id="sim" role="region" aria-label="Simulación" hidden><p><b>Simulación.</b> Los votos son inventados y no se guarda nada. Toca un avatar que no haya votado, entra con el código DEMO y vota.</p><div class="row"><button class="alt" id="sa"></button><button id="sx">Salir</button></div></div>
 <main id="status">Cargando la votación…</main>
 
 <main id="montar" hidden>
@@ -143,6 +144,9 @@ footer{text-align:center;padding:0 16px 28px}
 <main id="votar" hidden aria-live="polite"></main>
 <section id="gala" class="curtain" hidden aria-live="polite"></section>
 <input type="file" id="pf" accept="image/*" hidden>
+<dialog id="ed" aria-labelledby="eh"><h3 id="eh">Editar participante</h3><div id="ep"></div>
+<div class="row"><button class="alt" id="ec"></button><button class="alt" id="ea">Ajustar foto</button><button class="alt" id="eq">Quitar foto</button></div>
+<form id="ef"><label>Nombre<input id="en" maxlength="40" autocomplete="off"></label><p id="ee" role="alert"></p><div class="row"><button>Guardar nombre</button><button type="button" class="alt" id="ex">Cerrar</button></div></form></dialog>
 <dialog id="crop" aria-labelledby="cn2"><h3 id="cn2"></h3><p>Arrastra para centrar la cara.</p><div id="cf"><img id="ci" alt="" draggable="false"></div><label>Acercar<input type="range" id="cz" min="1" max="6" step=".01" value="1"></label><div class="row"><button id="cs">Guardar cara</button><button class="alt" id="cx">Cancelar</button></div></dialog>
 <footer><button class="x" id="lg" hidden></button></footer>
 <input type="file" id="jf" accept=".json,application/json" hidden>
@@ -164,7 +168,7 @@ let D=REAL,sim=null; // sim: durante la simulación, D es una copia en memoria y
 const V=['montar','votar','gala'];
 let home=null,db=null,B=null,role='out',primed=false,shown=null,rolling=null,owner=false,loaded=false,busy=false,show=false,tt=0,run=0;
 let key=null,code='',tok='';   // de la persona que ha entrado; nunca se guardan
-// me: muñeco elegido; at: categoría actual
+// me: avatar elegido; at: categoría actual
 let U={me:null,at:0,picks:{},done:false,had:false};
 // g: -1 portada, 0… = categoría, cats.length = palmarés; n cambia con cada apertura
 const LV=()=>D.live.get('main')||{g:-1};
@@ -230,12 +234,12 @@ async function makeCodes(items){ // items: [id, datos del amigo]
   return ops;
 }
 
-/* Muñecos */
+/* Avatares */
 const SH=['#2f7de1','#ffd23f','#1f9d78','#f07f2e','#7b4fc9','#e24a86','#19a7b8'],SK=['#f3c6a5','#d99c72','#a86a43','#f7d7bd'],HA=['#3a1d12','#6b3a1c','#17120f','#a4642b'];
 const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function head(f){
   if(f.photo?.startsWith('data:image/'))return `<img class="head" src="${esc(f.photo)}" alt="" draggable="false">`;
-  const h=hash(f.id),s=SK[h%4],k=HA[(h>>3)%4],n=(h>>6)%3;
+  const h=hash(f.id),s=SK[h%4],k=HA[(h>>>3)%4],n=(h>>>6)%3;
   const hair=['M12 46C8 12 92 12 88 46 74 30 40 26 12 46Z','M10 78C0 6 100 6 90 78L82 44C62 38 44 34 30 26 26 38 20 42 18 48Z','M14 42C10 26 22 8 36 14 46 0 62 6 66 12 84 8 92 28 86 42 66 28 34 28 14 42Z'][n];
   return `<svg class="head" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#ffc9cf"/><circle cx="50" cy="54" r="36" fill="${s}"/><path d="${hair}" fill="${k}"/><circle cx="38" cy="55" r="4" fill="#36060f"/><circle cx="62" cy="55" r="4" fill="#36060f"/><path d="M38 69q12 11 24 0" fill="none" stroke="#36060f" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 }
@@ -262,13 +266,13 @@ function render(){
 
 function montar(){
   const f=list('friends'),c=list('cats'),no=f.filter(x=>!x.has||!D.codes.has(x.id)).length;
-  $('where').textContent=closed()?'Las votaciones están cerradas. Puedes reabrirlas desde la gala.':'Pon una cara a cada muñeco y reparte los códigos: cada persona entra solo con el suyo.';
+  $('where').textContent=closed()?'Las votaciones están cerradas. Puedes reabrirlas desde la gala.':'Pon una foto a cada avatar y reparte los códigos: cada persona entra solo con el suyo.';
   $('im').hidden=!!f.length;
   $('mk').hidden=!no;$('mk').textContent=no===1?'Crear el código que falta':`Crear ${no} códigos`;
   $('sc').hidden=$('ca').hidden=!f.length||no===f.length;$('sc').textContent=show?'Ocultar códigos':'Mostrar códigos';
   paint($('fl'),f.map(x=>{
     const i=esc(x.id),n=esc(x.name),k=D.codes.get(x.id)?.code;
-    return `<li><button class="ph" data-a="photo" data-id="${i}" aria-label="${x.photo?'Cambiar':'Poner'} la foto de ${n}">${head(x)}</button><span>${n}<small>${voted(x.id)?'Ya ha votado':'Aún no ha votado'}${k&&show?`. Código <b>${esc(k)}</b>`:''}</small><span class="acts"><button class="x" data-a="photo" data-id="${i}">${x.photo?'Cambiar foto':'Poner foto'}</button>${k?`<button class="x" data-a="copy1" data-id="${i}">Copiar código</button><button class="x" data-a="recode" data-id="${i}">Código nuevo</button>`:''}<button class="x" data-a="delf" data-id="${i}">Quitar</button></span></span></li>`}).join('')||'<li class="empty">Apunta aquí al grupo. Hacen falta al menos dos.</li>');
+    return `<li><button class="ph" data-a="edit1" data-id="${i}" aria-label="Editar a ${n}">${head(x)}</button><span>${n}<small>${voted(x.id)?'Ya ha votado':'Aún no ha votado'}${k&&show?`. Código <b>${esc(k)}</b>`:''}</small><span class="acts"><button class="x" data-a="edit1" data-id="${i}">Editar</button>${k?`<button class="x" data-a="copy1" data-id="${i}">Copiar código</button><button class="x" data-a="recode" data-id="${i}">Código nuevo</button>`:''}<button class="x" data-a="delf" data-id="${i}">Quitar</button></span></span></li>`}).join('')||'<li class="empty">Apunta aquí al grupo. Hacen falta al menos dos.</li>');
   paint($('cl'),c.map(x=>`<li><span>${esc(x.name)}</span><button class="x" data-a="delc" data-id="${esc(x.id)}" aria-label="Quitar ${esc(x.name)}">Quitar</button></li>`).join('')||'<li class="empty">Todavía no hay categorías. Escribe una o elige una idea.</li>');
   const left=IDEAS.filter(i=>!c.some(x=>x.name===i));
   $('sug').hidden=!left.length;
@@ -283,7 +287,7 @@ function votar(){
   if(!ready())return out(owner?'<h2>Aún no se puede votar</h2><p>Faltan amigos, categorías o códigos.</p><div class="go"><button data-a="nav" data-id="montar">Preparar la votación</button></div>':'<h2>Aún no se puede votar</h2><p>Quien organiza está preparando la votación. Esta página se actualizará sola.</p>');
   if(!m){
     leave();
-    return out(`<h2>¿Quién eres?</h2><p>Toca tu muñeco y entra con tu código.</p><div class="names">${f.map(x=>`<button data-a="me" data-id="${esc(x.id)}">${doll(x)}${esc(x.name)}${voted(x.id)?'<small>Ya ha votado</small>':''}</button>`).join('')}</div>`)}
+    return out(`<h2>¿Quién eres?</h2><p>Toca tu avatar y entra con tu código.</p><div class="names">${f.map(x=>`<button data-a="me" data-id="${esc(x.id)}">${doll(x)}${esc(x.name)}${voted(x.id)?'<small>Ya ha votado</small>':''}</button>`).join('')}</div>`)}
   if(!key)
     return out(`<div class="login">${doll(m)}<div><h2>Hola, ${esc(m.name)}</h2><form id="lf"><label>Tu código<input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${sim?'DEMO':''}"></label><button>Entrar</button></form><p id="le" role="alert"></p><button class="x" data-a="exit">No soy ${esc(m.name)}</button></div></div>`);
   if(U.done)
@@ -304,7 +308,7 @@ async function login(){
     if(U.me!==me)return;
     const t=db?await db.one('tickets',d.tok):D.tickets.get(d.tok);
     if(U.me!==me)return;
-    if(t?.who!==me){$('le').textContent='Ese código no es el de este muñeco. Revísalo y prueba otra vez.';$('code').select();return}
+    if(t?.who!==me){$('le').textContent='Ese código no es el de este avatar. Revísalo y prueba otra vez.';$('code').select();return}
     const v=db?await db.one('votes',d.tok):D.votes.get(d.tok);let p={},had=false;
     if(v?.own)try{p=(await read(await unlock(d.key,v.own),v)).picks||{};had=true}catch{}
     if(U.me!==me)return;
@@ -442,11 +446,34 @@ function fit(){
 }
 $('pf').onchange=()=>{
   const file=$('pf').files[0];$('pf').value='';if(!file)return;
-  URL.revokeObjectURL(K.url);K.url=URL.createObjectURL(file);
+  URL.revokeObjectURL(K.url);K.url=URL.createObjectURL(file);cropFrom(K.url);
+};
+function cropFrom(url){
   const im=$('ci');
   im.onload=()=>{K.b=SZ/Math.min(im.naturalWidth,im.naturalHeight);$('cz').value=1;K.z=1;K.x=(SZ-im.naturalWidth*K.b)/2;K.y=(SZ-im.naturalHeight*K.b)/3;fit();$('cn2').textContent='La cara de '+nameOf(K.id);$('crop').showModal()};
   im.onerror=()=>toast('No se puede abrir esa imagen. Prueba con una JPG o PNG.');
-  im.src=K.url;
+  im.src=url;
+}
+/* Editar nombre y foto */
+function editor(){
+  const f=friend(K.id);if(!f)return $('ed').close();
+  $('ep').innerHTML=head(f);$('ec').textContent=f.photo?'Cambiar foto':'Poner foto';
+  $('ea').hidden=$('eq').hidden=!f.photo;$('ee').textContent='';
+}
+$('ec').onclick=()=>$('pf').click();
+$('ea').onclick=()=>cropFrom(D.friends.get(K.id).photo);
+$('ex').onclick=()=>$('ed').close();
+$('eq').onclick=async()=>{
+  const id=K.id,{photo,...d}=D.friends.get(id);$('ed').close();
+  if(await write([['friends',id,d]]))toast('Foto quitada.','Deshacer',()=>{const f=D.friends.get(id);if(f)write([['friends',id,{...f,photo}]])});
+};
+$('ef').onsubmit=async e=>{
+  e.preventDefault();const id=K.id,n=$('en').value.trim(),f=D.friends.get(id);if(!f)return $('ed').close();
+  if(!n){$('ee').textContent='Escribe un nombre.';return}
+  if(list('friends').some(x=>x.id!==id&&x.name.toLowerCase()===n.toLowerCase())){$('ee').textContent='Ese nombre ya está en la lista.';return}
+  if(n===f.name)return $('ed').close();
+  if(await write([['friends',id,{...f,name:n}]])){$('ed').close();toast('Nombre guardado.')}
+  else $('ee').textContent='No se pudo guardar. Prueba otra vez.';
 };
 $('cz').oninput=()=>{const z=+$('cz').value,r=z/K.z;K.x=SZ/2-(SZ/2-K.x)*r;K.y=SZ/2-(SZ/2-K.y)*r;K.z=z;fit()};
 $('cf').onpointerdown=e=>{K.p=[e.clientX-K.x,e.clientY-K.y];$('cf').setPointerCapture(e.pointerId)};
@@ -460,7 +487,7 @@ $('cs').onclick=async()=>{
   try{
     await write([['friends',K.id,{...D.friends.get(K.id),photo:cv.toDataURL('image/jpeg',.82)}]]);
   }catch(e){toast('No se pudo guardar la foto. Prueba otra vez.')}
-  $('crop').close();b.disabled=false;b.textContent='Guardar cara';
+  $('crop').close();if($('ed').open)editor();b.disabled=false;b.textContent='Guardar cara';
 };
 
 const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast('Este navegador no deja copiar. Selecciona el texto y cópialo a mano.')}};
@@ -471,7 +498,7 @@ const A={
   idea:id=>write([['cats',uid(),{name:id,at:Date.now()}]]),
   delc:async id=>{const d=D.cats.get(id);if(await write([['cats',id,null]]))toast('Categoría quitada.','Deshacer',()=>write([['cats',id,d]]))},
   delf:async id=>{const old=docs(id),n=nameOf(id);if(await write(gone(old)))toast(n+' ya no está en la lista.','Deshacer',()=>write(old))},
-  photo:id=>{K.id=id;$('pf').click()},
+  edit1:id=>{K.id=id;$('en').value=nameOf(id);editor();$('ed').showModal()},
   copy1:id=>copy(`${nameOf(id)}, tu código para votar en «${$('title').textContent}» es ${D.codes.get(id).code}. No se lo enseñes a nadie.${B?' Vota aquí: '+location.origin+location.pathname:''}`,'Código de '+nameOf(id)+' copiado.'),
   // Cambiar el código anula el voto hecho con el anterior
   recode:async id=>{if(busy)return;busy=true;try{
