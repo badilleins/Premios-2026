@@ -246,7 +246,7 @@ let home=null,db=null,B=null,role='out',primed=false,shown=null,rolling=null,own
 let key=null,code='',tok='';   // de la persona que ha entrado; nunca se guardan
 // me: avatar elegido; at: categoría actual
 let U={me:null,at:0,picks:{},done:false,had:false};
-// g: -1 portada, 0… = categoría, cats.length = palmarés; n cambia con cada apertura
+// g: -1 portada, 0… = categoría, cats.length = resumen; n cambia con cada apertura
 const LV=()=>D.live.get('main')||{g:-1};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const list=c=>[...D[c]].map(([id,d])=>({id,...d})).sort((a,b)=>(a.at||0)-(b.at||0)||(a.id<b.id?-1:1));
@@ -450,7 +450,7 @@ const heads=w=>`<span class="heads n${Math.min(w.length,4)}">${w.slice(0,6).map(
 function pal(rs){ // rs: [{name, win:[{id}], v}]
   const n={};rs.forEach(r=>r.win.forEach(w=>n[w.id]=(n[w.id]||0)+1));
   const top=Math.max(0,...Object.values(n)),best=Object.keys(n).filter(x=>n[x]===top).map(id=>({id}));
-  return `<h2>Palmarés</h2>${top>1?`<div class="best">${best.slice(0,3).map(b=>friend(b.id)).filter(Boolean).map(doll).join('')}</div><p>Quien más premios se lleva: ${esc(names(best))}, con ${top}.</p>`:''}<ul class="pal">${rs.map(r=>`<li>${r.win.length?heads(r.win):''}<span><small>${esc(r.name)}</small><b>${esc(names(r.win))}</b>${r.v?`<small>${esc(votes(r.v))+(r.win.length>1?' cada uno':'')}</small>`:''}</span></li>`).join('')}</ul>`;
+  return `<h2>Resumen de premios</h2>${top>1?`<div class="best">${best.slice(0,3).map(b=>friend(b.id)).filter(Boolean).map(doll).join('')}</div><p>Quien más premios se lleva: ${esc(names(best))}, con ${top}.</p>`:''}<ul class="pal">${rs.map(r=>`<li>${r.win.length?heads(r.win):''}<span><small>${esc(r.name)}</small><b>${esc(names(r.win))}</b>${r.v?`<small>${esc(votes(r.v))+(r.win.length>1?' cada uno':'')}</small>`:''}</span></li>`).join('')}</ul>`;
 }
 
 let gkey='';
@@ -484,7 +484,7 @@ function gala(force){
 function aim(){if(innerHeight<800)scrollTo(0,$('gala').offsetTop-document.querySelector('.top').offsetHeight)}
 function sheet(L,k,n){
   const r=L.r||{rows:[],win:[]},o=L.open&&shown===L.n;
-  $('gala').innerHTML=`<h2>${esc(k.name)}</h2><p>Sobre ${L.g+1} de ${n}</p>${env(o?'':'¿Quién será?',o,r)}${o&&r.rows.length?`<div class="tally">${r.rows.filter(x=>friend(x.id)).map(x=>`<div class="${x.v===r.rows[0].v?'w':''}"><span class="mini">${head(friend(x.id))}</span><span>${esc(nameOf(x.id))}</span><i style="width:${x.v/r.rows[0].v*100}%"></i><span>${x.v}</span></div>`).join('')}</div>`:''}<div class="act">${owner?`${o?`<button class="sun" id="gn" data-a="g" data-id="${L.g+1}">${L.g===n-1?'Ver el palmarés':'Siguiente sobre'}</button>`:`<button class="sun" id="gn" data-a="open" ${L.open?'disabled':''}>Abrir el sobre</button>`}`:''}</div>`;
+  $('gala').innerHTML=`<h2>${esc(k.name)}</h2><p>Sobre ${L.g+1} de ${n}</p>${env(o?'':'¿Quién será?',o,r)}${o&&r.rows.length?`<div class="tally">${r.rows.filter(x=>friend(x.id)).map(x=>`<div class="${x.v===r.rows[0].v?'w':''}"><span class="mini">${head(friend(x.id))}</span><span>${esc(nameOf(x.id))}</span><i style="width:${x.v/r.rows[0].v*100}%"></i><span>${x.v}</span></div>`).join('')}</div>`:''}<div class="act">${owner?`${o?`<button class="sun" id="gn" data-a="g" data-id="${L.g+1}">${L.g===n-1?'Ver el resumen':'Siguiente sobre'}</button>`:`<button class="sun" id="gn" data-a="open" ${L.open?'disabled':''}>Abrir el sobre</button>`}`:''}</div>`;
 }
 function env(t,open,r){
   // En la tarjeta caben unos cuatro nombres; la lista completa está en el recuento
@@ -672,7 +672,7 @@ const A={
   reopen:async()=>{if(await write([['config','main',{...conf(),closed:false}],['live','main',null],['results','main',null],['secret','box',null]]))toast('Votaciones abiertas otra vez. Los votos se conservan.')},
   g:async i=>{if(busy)return;busy=true;try{
     const c=list('cats'),ops=[['live','main',{g:+i}]];
-    // El palmarés se comparte solo cuando ya se han abierto todos los sobres
+    // El resumen se comparte solo cuando ya se han abierto todos los sobres
     if(+i===c.length)ops.push(['results','main',{rows:c.map(k=>{const r=result(k);return{name:k.name,win:r.win.map(w=>({id:w.id})),v:r.rows[0]?.v||0}})}]);
     if(await write(ops))$('gn')?.focus({preventScroll:true})}finally{busy=false}},
   open:async()=>{const g=LV().g,k=list('cats')[g];if(busy||!k)return;busy=true;$('gn').disabled=true;
