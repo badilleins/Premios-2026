@@ -506,7 +506,7 @@ const A={
   delc:async id=>{const d=D.cats.get(id);if(await write([['cats',id,null]]))toast('Categoría quitada.','Deshacer',()=>write([['cats',id,d]]))},
   delf:async id=>{const old=docs(id),n=nameOf(id);if(await write(gone(old)))toast(n+' ya no está en la lista.','Deshacer',()=>write(old))},
   edit1:id=>{K.id=id;$('en').value=nameOf(id);editor();$('ed').showModal()},
-  copy1:id=>copy(`${nameOf(id)}, tu código para votar en «${$('title').textContent}» es ${D.codes.get(id).code}. No se lo enseñes a nadie.${B?' Vota aquí: '+location.origin+location.pathname:''}`,'Código de '+nameOf(id)+' copiado.'),
+  copy1:id=>copy(D.codes.get(id).code,'Código de '+nameOf(id)+' copiado.'),
   // Cambiar el código anula el voto hecho con el anterior
   recode:async id=>{if(busy)return;busy=true;try{
     const old=docs(id),had=voted(id),ops=await makeCodes([[id,D.friends.get(id)]]),fresh=ops.filter(o=>o[0]==='tickets');
