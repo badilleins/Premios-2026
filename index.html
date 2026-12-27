@@ -112,6 +112,8 @@ input[type=range]{padding:0;border:0;accent-color:var(--red);background:none}
 #sim p{flex:0 1 auto;font-weight:600}#sim button{min-height:40px;padding:6px 14px;font-size:15px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;z-index:9}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+#toast button{flex:none}
+.wipe{margin-top:44px;border-top:1px solid #eeb4bb;padding-top:24px}.wipe button{margin-top:12px}#rs p{margin:12px 0 18px}
 footer{text-align:center;padding:0 16px 28px}
 </style>
 </head>
@@ -139,11 +141,13 @@ footer{text-align:center;padding:0 16px 28px}
 <div class="sug" id="sug"><p>Ideas para añadir con un toque</p><div class="row" id="sl"></div></div></section>
 </div>
 <div class="go"><button id="gov">Ir a votar</button><p id="need"></p></div>
+<section class="wipe"><h3>Votos recibidos</h3><p id="vn"></p><button class="alt" id="vb" data-a="reset">Borrar todos los votos</button></section>
 </main>
 
 <main id="votar" hidden aria-live="polite"></main>
 <section id="gala" class="curtain" hidden aria-live="polite"></section>
 <input type="file" id="pf" accept="image/*" hidden>
+<dialog id="rs" aria-labelledby="rh"><h3 id="rh">¿Borrar todos los votos?</h3><p id="rp"></p><div class="row"><button id="ry">Borrar los votos</button><button class="alt" id="rn">Cancelar</button></div></dialog>
 <dialog id="ed" aria-labelledby="eh"><h3 id="eh">Editar participante</h3><div id="ep"></div>
 <div class="row"><button class="alt" id="ec"></button><button class="alt" id="ea">Ajustar foto</button><button class="alt" id="eq">Quitar foto</button></div>
 <form id="ef"><label>Nombre<input id="en" maxlength="40" autocomplete="off"></label><p id="ee" role="alert"></p><div class="row"><button>Guardar nombre</button><button type="button" class="alt" id="ex">Cerrar</button></div></form></dialog>
@@ -277,6 +281,9 @@ function montar(){
   const left=IDEAS.filter(i=>!c.some(x=>x.name===i));
   $('sug').hidden=!left.length;
   paint($('sl'),left.map(i=>`<button class="alt" data-a="idea" data-id="${esc(i)}">${esc(i)}</button>`).join(''));
+  const nv=f.filter(x=>voted(x.id)).length;
+  $('vn').textContent=nv?`Han votado ${nv} de ${f.length}. Si eran votos de prueba, bórralos antes de empezar de verdad.`:'Todavía no hay votos.';
+  $('vb').disabled=!D.votes.size&&!closed();
   $('gov').disabled=!ready();
   $('need').textContent=ready()?'':f.length<2?'Añade al menos dos amigos.':!c.length?'Añade al menos una categoría.':'Faltan códigos por crear.';
 }
@@ -372,7 +379,7 @@ function gala(force){
     const b=Object.keys(box()).length;
     return cover('Todo listo para abrir los sobres',`${b===1?'Cuenta 1 voto':`Cuentan ${b} votos`}. Pide a todos que abran la página: cada sobre se abrirá a la vez en su móvil.`,(c.length?'<button class="sun" data-a="g" data-id="0">Empezar la gala</button>':'')+again)}
   if(g===c.length){
-    el.innerHTML=pal(D.results.get('main')?.rows||[])+(owner?'<div class="row c"><button class="sun" data-a="copy">Copiar resultados</button><button class="alt" data-a="g" data-id="-1">Repetir la gala</button><button class="alt" data-a="reopen">Reabrir votaciones</button><button class="alt" data-a="reset">Empezar de cero</button></div>':'');
+    el.innerHTML=pal(D.results.get('main')?.rows||[])+(owner?'<div class="row c"><button class="sun" data-a="copy">Copiar resultados</button><button class="alt" data-a="g" data-id="-1">Repetir la gala</button><button class="alt" data-a="reopen">Reabrir votaciones</button><button class="alt" data-a="reset">Borrar todos los votos</button></div>':'');
     return confetti()}
   sheet(L,k,c.length);
 }
@@ -523,8 +530,16 @@ const A={
   open:async()=>{const g=LV().g,k=list('cats')[g];if(busy||!k)return;busy=true;$('gn').disabled=true;
     try{if(!await write([['live','main',{g,open:true,n:uid(),r:result(k)}]]))$('gn').disabled=false}finally{busy=false}},
   copy:()=>copy($('title').textContent+'\n'+list('cats').map(k=>k.name+': '+names(result(k).win)).join('\n'),'Resultados copiados. Pégalos en el grupo.'),
-  reset:async()=>{const old=[...[...D.votes].map(([id,v])=>['votes',id,v]),['secret','box',D.secret.get('box')||null],['results','main',D.results.get('main')||null],['live','main',D.live.get('main')||null],['config','main',conf()]];
-    if(await write([...old.slice(0,-1).map(([c,id])=>[c,id,null]),['config','main',{...conf(),closed:false}]]))toast('Urna vacía y votaciones abiertas.','Deshacer',()=>write(old))}
+  reset:()=>{
+    const n=D.votes.size;
+    $('rp').textContent=`${n===1?'Se borrará 1 voto':`Se borrarán ${n} votos`} y también los resultados. Las votaciones quedarán abiertas. Se conservan los amigos, las fotos, las categorías y los códigos.`;
+    $('rs').showModal();$('rn').focus()}
+};
+$('rn').onclick=()=>$('rs').close();
+$('ry').onclick=async()=>{if(busy)return;busy=true;$('ry').disabled=true;
+  try{const old=[...[...D.votes].map(([id,v])=>['votes',id,v]),['secret','box',D.secret.get('box')||null],['results','main',D.results.get('main')||null],['live','main',D.live.get('main')||null],['config','main',conf()]];
+    if(await write([...old.slice(0,-1).map(([c,id])=>[c,id,null]),['config','main',{...conf(),closed:false}]]))toast('Votos borrados. Las votaciones están abiertas.','Deshacer',()=>write(old))
+  }finally{busy=false;$('ry').disabled=false;$('rs').close()}
 };
 function step(){U.at=U.fix?D.cats.size:U.at+1;U.fix=false;votar();scrollTo(0,0)}
 
