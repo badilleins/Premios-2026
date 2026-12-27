@@ -185,7 +185,14 @@ const closed=()=>!!conf().closed;
 const tokOf=id=>D.codes.get(id)?.tok;
 const voted=id=>D.votes.has(tokOf(id));
 const ready=()=>D.friends.size>1&&D.cats.size>0&&!!conf().pub&&[...D.friends.values()].every(f=>f.has);
-const view=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:(home??=owner&&!ready()?'montar':'votar');return v==='montar'&&(sim||!owner)?(sim?'gala':'votar'):v};
+// La gala se abre en este móvil cuando alguien ha votado desde él (o ha entrado con el código de un voto ya guardado).
+// round cambia al borrar los votos: así lo votado en una prueba no abre la gala de verdad.
+let seen=null;try{seen=localStorage.getItem('gala-voto')}catch{}
+const round=()=>conf().round||'1';
+const midway=()=>!!key&&!U.done&&!U.had;
+const allowed=()=>owner||!midway()&&(sim?!!sim.ok:seen===round());
+function mark(){if(sim){sim.ok=true;return}seen=round();try{localStorage.setItem('gala-voto',seen)}catch{}}
+const view=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:(home??=owner&&!ready()?'montar':'votar');return v==='montar'&&(sim||!owner)?(sim?'gala':'votar'):v==='gala'&&!allowed()?'votar':v};
 const go=v=>{if(location.hash.slice(1)===v)render();else location.hash=v;scrollTo(0,0)};
 const paint=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 const join=a=>new Intl.ListFormat('es').format(a);
@@ -252,14 +259,20 @@ function doll(f){
   return `<span class="doll"><svg viewBox="0 0 120 88" aria-hidden="true"><path d="M44 56h14v30H40zM62 56h14l4 30H62z" fill="#4a0717"/><path d="M34 12Q12 22 14 48M86 12q22 10 20 36" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round"/><circle cx="14" cy="52" r="7.5" fill="${s}"/><circle cx="106" cy="52" r="7.5" fill="${s}"/><path d="M38 4h44q8 2 8 12l-6 48H36l-6-48q0-10 8-12Z" fill="${c}"/><path d="M66 4h16q8 2 8 12l-6 48H70Z" fill="#000" opacity=".12"/></svg>${head(f)}</span>`;
 }
 
+function tabs(){
+  const v=view();
+  document.querySelectorAll('nav button').forEach(b=>{b.hidden=b.dataset.v==='montar'&&(sim||!owner);if(b.dataset.v==='gala')b.disabled=!allowed();b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+}
 function render(){
   if(!loaded)return;
   const v=view();
   // Al empezar la gala, los móviles que siguen en «Votar» pasan solos a verla
-  if(!owner&&v==='votar'&&closed()&&LV().g>=0)return go('gala');
+  if(!owner&&v==='votar'&&closed()&&LV().g>=0&&allowed())return go('gala');
+  // Quien aún no puede ver la gala se queda en «Votar» también en la dirección
+  if(v==='votar'&&location.hash==='#gala'&&!busyRole&&role!=='owner')history.replaceState(null,'','#votar');
   $('status').hidden=true;
   for(const x of V)$(x).hidden=x!==v;
-  document.querySelectorAll('nav button').forEach(b=>{b.hidden=b.dataset.v==='montar'&&(sim||!owner);b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+  tabs();
   $('sim').hidden=!sim;$('sa').textContent=owner?'Ver como un amigo':'Ver como organizas tú';
   const t=conf().title||'Premios del grupo';
   $('title').textContent=t;
@@ -288,17 +301,22 @@ function montar(){
   $('need').textContent=ready()?'':f.length<2?'Añade al menos dos amigos.':!c.length?'Añade al menos una categoría.':'Faltan códigos por crear.';
 }
 
-function votar(){
+function votar(){ballot();tabs()}
+function ballot(){
   const el=$('votar'),f=list('friends'),c=list('cats'),m=friend(U.me),out=h=>paint(el,h);
-  if(closed()){leave();return out('<h2>Votaciones cerradas</h2><p>Ya no se puede votar ni cambiar el voto. Toca abrir los sobres.</p><div class="go"><button data-a="nav" data-id="gala">Ir a la gala</button></div>')}
-  if(!ready())return out(owner?'<h2>Aún no se puede votar</h2><p>Faltan amigos, categorías o códigos.</p><div class="go"><button data-a="nav" data-id="montar">Preparar la votación</button></div>':'<h2>Aún no se puede votar</h2><p>Quien organiza está preparando la votación. Esta página se actualizará sola.</p>');
+  if(U.done&&!owner&&!allowed())leave(); // quien organiza ha borrado los votos
+  if(closed()){
+    if(allowed()){leave();return out('<h2>Votaciones cerradas</h2><p>Ya no se puede votar ni cambiar el voto. Toca abrir los sobres.</p><div class="go"><button data-a="nav" data-id="gala">Ir a la gala</button></div>')}
+    if(key)return out('<h2>Votaciones cerradas</h2><p>No llegaste a guardar tu voto, así que no cuenta.</p><div class="go"><button data-a="exit">Salir</button></div>');
+  }
+  if(!closed()&&!ready())return out(owner?'<h2>Aún no se puede votar</h2><p>Faltan amigos, categorías o códigos.</p><div class="go"><button data-a="nav" data-id="montar">Preparar la votación</button></div>':'<h2>Aún no se puede votar</h2><p>Quien organiza está preparando la votación. Esta página se actualizará sola.</p>');
   if(!m){
     leave();
-    return out(`<h2>¿Quién eres?</h2><p>Toca tu avatar y entra con tu código.</p><div class="names">${f.map(x=>`<button data-a="me" data-id="${esc(x.id)}">${doll(x)}${esc(x.name)}${voted(x.id)?'<small>Ya ha votado</small>':''}</button>`).join('')}</div>`)}
+    return out(`<h2>${closed()?'Votaciones cerradas':'¿Quién eres?'}</h2><p>${closed()?'Si ya votaste, toca tu avatar y entra con tu código para ver la gala.':'Toca tu avatar y entra con tu código.'+(allowed()?'':' La gala se abrirá cuando guardes tu voto.')}</p><div class="names">${f.map(x=>`<button data-a="me" data-id="${esc(x.id)}">${doll(x)}${esc(x.name)}${voted(x.id)?'<small>Ya ha votado</small>':''}</button>`).join('')}</div>`)}
   if(!key)
     return out(`<div class="login">${doll(m)}<div><h2>Hola, ${esc(m.name)}</h2><form id="lf"><label>Tu código<input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${sim?'DEMO':''}"></label><button>Entrar</button></form><p id="le" role="alert"></p><button class="x" data-a="exit">No soy ${esc(m.name)}</button></div></div>`);
   if(U.done)
-    return out(`<div class="login">${doll(m)}<div><h2>Tu voto está en la urna</h2><p>Puedes cambiarlo hasta que se cierren las votaciones. Solo cuenta el último.</p><div class="go"><button class="alt" data-a="again">Cambiar mi voto</button><button data-a="exit">Salir</button></div></div></div>`);
+    return out(`<div class="login">${doll(m)}<div><h2>Tu voto está en la urna</h2><p>Puedes cambiarlo hasta que se cierren las votaciones. Solo cuenta el último. Ya puedes pasar a la gala y esperar allí a que empiece.</p><div class="go"><button data-a="nav" data-id="gala">Ir a la gala</button><button class="alt" data-a="again">Cambiar mi voto</button><button class="alt" data-a="exit">Salir</button></div></div></div>`);
   if(U.at<c.length){
     const k=c[U.at];
     return out(`<p>Vota ${esc(m.name)}. Categoría ${U.at+1} de ${c.length}</p><div class="bar"><i style="width:${(U.at+1)/c.length*100}%"></i></div><h2>${esc(k.name)}</h2><div class="names">${f.filter(x=>x.id!==U.me).map(x=>`<button data-a="pick" data-id="${esc(x.id)}" aria-pressed="${U.picks[k.id]===x.id}">${doll(x)}${esc(x.name)}</button>`).join('')}</div><div class="go"><button class="alt" data-a="prev">${U.at?'Anterior':'Salir'}</button></div>`)}
@@ -319,7 +337,8 @@ async function login(){
     const v=db?await db.one('votes',d.tok):D.votes.get(d.tok);let p={},had=false;
     if(v?.own)try{p=(await read(await unlock(d.key,v.own),v)).picks||{};had=true}catch{}
     if(U.me!==me)return;
-    key=d.key;code=c;tok=d.tok;U.picks=p;U.had=had;U.at=had?D.cats.size:0;
+    if(closed()&&!had){$('le').textContent='No hay ningún voto guardado con este código, así que no puedes ver la gala.';return}
+    key=d.key;code=c;tok=d.tok;U.picks=p;U.had=had;U.at=had?D.cats.size:0;if(had)mark();
     render();scrollTo(0,0);
   }catch{if($('le'))$('le').textContent='No se pudo comprobar. Mira tu conexión y prueba otra vez.'}
   finally{busy=false}
@@ -357,7 +376,7 @@ function pal(rs){ // rs: [{name, win:[{id}], v}]
 }
 
 let gkey='';
-const follow='Deja esta página abierta: los sobres se abrirán aquí a la vez que en el móvil de quien organiza.';
+const follow='Deja esta página abierta: cuando quien organiza la inicie, verás aquí cada sobre a la vez que en su móvil.';
 function gala(force){
   const el=$('gala'),c=list('cats'),n=D.friends.size,got=[...D.friends.keys()].filter(voted).length,L=LV(),g=Math.min(L.g,c.length),k=c[g];
   if(closed()&&k&&L.open&&shown!==L.n){
@@ -371,13 +390,13 @@ function gala(force){
   const cover=(h,p,b)=>{el.innerHTML=`<h2>${h}</h2><p>${p}</p>${env('Los ganadores')}<div class="row c">${b}</div>`};
   if(!closed())return owner
     ?cover('Los sobres siguen cerrados',`Han votado ${got} de ${n}. Para empezar la gala hay que cerrar las votaciones.`,`<button class="sun" data-a="close" ${got&&c.length?'':'disabled'}>Cerrar las votaciones</button>${sim?'':'<button class="alt" data-a="sim">Ver una simulación</button>'}`)
-    :cover('Los sobres siguen cerrados','La gala empezará cuando se cierren las votaciones. '+follow,'<button class="sun" data-a="nav" data-id="votar">Ir a votar</button>');
+    :cover('Espera a que empiece la gala','Tu voto ya está guardado. '+follow,'<button class="alt" data-a="nav" data-id="votar">Ir a «Votar»</button>');
   if(g<0||!c.length){
-    if(!owner)return cover('La gala está a punto de empezar',follow,'');
+    if(!owner)return cover('Espera a que empiece la gala','Las votaciones ya se han cerrado. '+follow,'');
     const again='<button class="alt" data-a="reopen">Reabrir votaciones</button>';
     if(!counted)return cover('Contando los votos…','Si tarda más de unos segundos, reabre las votaciones y ciérralas otra vez.',again);
     const b=Object.keys(box()).length;
-    return cover('Todo listo para abrir los sobres',`${b===1?'Cuenta 1 voto':`Cuentan ${b} votos`}. Pide a todos que abran la página: cada sobre se abrirá a la vez en su móvil.`,(c.length?'<button class="sun" data-a="g" data-id="0">Empezar la gala</button>':'')+again)}
+    return cover('Todo listo para abrir los sobres',`${b===1?'Cuenta 1 voto':`Cuentan ${b} votos`}. Pide a todos que abran la página: cada sobre se abrirá a la vez en su móvil.`,(c.length?'<button class="sun" data-a="g" data-id="0">Iniciar la gala</button>':'')+again)}
   if(g===c.length){
     el.innerHTML=pal(D.results.get('main')?.rows||[])+(owner?'<div class="row c"><button class="sun" data-a="copy">Copiar resultados</button><button class="alt" data-a="g" data-id="-1">Repetir la gala</button><button class="alt" data-a="reopen">Reabrir votaciones</button><button class="alt" data-a="reset">Borrar todos los votos</button></div>':'');
     return confetti()}
@@ -442,7 +461,7 @@ async function simulate(){
 // Al cambiar de datos se anulan el redoble en marcha y el «Deshacer» pendiente
 function simSwap(){run++;gkey='';rolling=null;leave();clearTimeout(tt);$('toast').hidden=true}
 $('sx').onclick=()=>{if(busy||!sim)return;db=sim.db;D=REAL;sim=null;owner=true;simSwap();go('montar')};
-$('sa').onclick=()=>{if(busy||!sim)return;owner=!owner;simSwap();render();scrollTo(0,0)};
+$('sa').onclick=()=>{if(busy||!sim)return;owner=!owner;if(closed())sim.ok=true;simSwap();render();scrollTo(0,0)};
 
 /* Recorte de la foto */
 const K={id:null,x:0,y:0,b:1,z:1,url:''},SZ=260;
@@ -518,7 +537,7 @@ const A={
   prev:()=>{if(U.at)U.at--;else leave();votar()},
   edit:i=>{U.at=+i;U.fix=true;votar();scrollTo(0,0)},
   cast:async()=>{if(busy||closed()||!full())return votar();busy=true;
-    try{if(await write([['votes',tok,await seal(U.picks)]])){U.done=true;votar();scrollTo(0,0)}}finally{busy=false}},
+    try{if(await write([['votes',tok,await seal(U.picks)]])){U.done=true;mark();votar();scrollTo(0,0)}}finally{busy=false}},
   sim:simulate,
   close:closeVote,
   reopen:async()=>{if(await write([['config','main',{...conf(),closed:false}],['live','main',null],['results','main',null],['secret','box',null]]))toast('Votaciones abiertas otra vez. Los votos se conservan.')},
@@ -538,7 +557,7 @@ const A={
 $('rn').onclick=()=>$('rs').close();
 $('ry').onclick=async()=>{if(busy)return;busy=true;$('ry').disabled=true;
   try{const old=[...[...D.votes].map(([id,v])=>['votes',id,v]),['secret','box',D.secret.get('box')||null],['results','main',D.results.get('main')||null],['live','main',D.live.get('main')||null],['config','main',conf()]];
-    if(await write([...old.slice(0,-1).map(([c,id])=>[c,id,null]),['config','main',{...conf(),closed:false}]]))toast('Votos borrados. Las votaciones están abiertas.','Deshacer',()=>write(old))
+    if(await write([...old.slice(0,-1).map(([c,id])=>[c,id,null]),['config','main',{...conf(),closed:false,round:uid()}]]))toast('Votos borrados. Las votaciones están abiertas.','Deshacer',()=>write(old))
   }finally{busy=false;$('ry').disabled=false;$('rs').close()}
 };
 function step(){U.at=U.fix?D.cats.size:U.at+1;U.fix=false;votar();scrollTo(0,0)}
