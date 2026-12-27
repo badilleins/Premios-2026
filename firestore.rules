@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function owner() {
+      return request.auth != null
+        && get(/databases/$(db)/documents/owner/main).data.uid == request.auth.uid;
+    }
+
+    // Lo que ve todo el mundo y solo cambia quien organiza
+    match /friends/{id} { allow read: if true; allow write: if owner(); }
+    match /cats/{id}    { allow read: if true; allow write: if owner(); }
+    match /config/{id}  { allow read: if true; allow write: if owner(); }
+    match /results/{id} { allow read: if true; allow write: if owner(); }
+    match /live/{id}    { allow read: if true; allow write: if owner(); }
+
+    // Solo quien organiza
+    match /codes/{id}   { allow read, write: if owner(); }
+    match /secret/{id}  { allow read, write: if owner(); }
+
+    // El nombre del documento sale del código de cada persona: sin el código no se encuentra
+    match /tickets/{tok} {
+      allow get: if true;
+      allow list, write: if owner();
+    }
+    match /votes/{tok} {
+      allow get: if true;
+      allow list, delete: if owner();
+      allow create, update: if owner() || (
+        get(/databases/$(db)/documents/config/main).data.get('closed', false) == false
+        && get(/databases/$(db)/documents/tickets/$(tok)).data.who == request.resource.data.who
+        && request.resource.data.keys().hasOnly(['who', 'body', 'box', 'own', 'at'])
+        && request.resource.data.body.d.size() < 20000
+        && request.resource.data.box.size() < 1000
+        && request.resource.data.own.d.size() < 1000
+      );
+    }
+
+    // La primera cuenta que lo pide se queda como organizadora, y ya no se puede cambiar desde la página
+    match /owner/main {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}

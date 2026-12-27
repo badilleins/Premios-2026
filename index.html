@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Premios del grupo</title>
+<meta name="description" content="Vota a los premios del grupo y sigue la gala en directo.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#c2183a;--deep:#8d0d29;--wine:#4a0717;--pink:#ffdfe0;--paper:#fff8f5;--ink:#36060f;--soft:#7c3a47;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--pink);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0;overflow-wrap:anywhere;text-wrap:balance}
+h2{font-size:clamp(26px,5vw,38px)}h3{font-size:20px}p{margin:0}
+.curtain{background:repeating-linear-gradient(90deg,#8d0d29 0,#c2183a 22px,#d92c4d 34px,#b01533 48px,#8d0d29 64px);color:#fff}
+header{position:relative;padding:58px 16px 30px;text-align:center}
+.val{position:absolute;inset:0 0 auto;height:40px;background:radial-gradient(ellipse 40px 34px at 40px 0,#6d0a20 0 88%,var(--sun) 89% 99%,transparent) 0 0/80px 40px repeat-x}
+h1{font-size:clamp(32px,7vw,52px);text-shadow:0 3px 0 var(--wine)}
+nav{display:flex;justify-content:center;background:var(--wine);padding:6px;gap:6px}
+button,input{font:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:9px 18px;background:var(--red);color:#fff;font-weight:800;cursor:pointer;transition:transform .12s ease-out,background .15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+:focus-visible{outline:3px solid #2456d6;outline-offset:2px}
+nav button{background:none;color:#ffdfe0;flex:0 1 150px;padding-inline:8px}
+nav button[aria-current=page]{background:var(--pink);color:var(--ink)}
+button.alt{background:#fff;color:var(--deep);box-shadow:inset 0 0 0 2px #eaa9b3}
+button.sun{background:var(--sun);color:var(--ink)}
+button.x{background:none;color:var(--deep);padding:6px 10px;font-size:14px}
+main{max-width:1080px;margin:auto;padding:32px 16px 72px}
+#status{padding:40px 0;text-align:center;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin-top:32px}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+form,.row{display:flex;gap:8px;flex-wrap:wrap}
+form{margin-top:12px;align-items:end}
+label{font-weight:600;display:block;flex:1 1 180px}
+input{width:100%;min-height:46px;margin-top:4px;border:2px solid #d98c99;border-radius:10px;background:#fff;color:var(--ink);padding:8px 12px;font-weight:400}
+ul{list-style:none;margin:14px 0 0;padding:0}
+li{display:flex;align-items:center;gap:8px;border-bottom:1px solid #eeb4bb;padding:5px 0;min-height:50px}
+li>span{flex:1;overflow-wrap:anywhere;font-weight:600}
+li small{font-size:14px;color:var(--soft);font-weight:400;display:block}
+.empty{color:var(--soft);padding:14px 0}
+.sug{margin-top:18px}.sug .row{margin-top:8px}
+.sug .row button{font-size:14px;font-weight:600;padding:6px 12px;text-align:left}
+.go{margin-top:36px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:22px}
+.names button{padding:12px 6px 10px;background:var(--paper);color:var(--ink);box-shadow:0 4px 0 #e59aa6;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.names button[aria-pressed=true]{background:var(--sun);box-shadow:0 4px 0 #c99a00}
+.names small{display:block;font-size:13px;font-weight:600}
+@media(hover:hover){.names button:not(:disabled):hover{background:#fff}.names button[aria-pressed=true]:hover{background:var(--sun)}}
+.bar{height:10px;border-radius:9px;background:#f3b7be;overflow:hidden;margin:12px 0 22px}
+.bar i{display:block;height:100%;background:var(--red);border-radius:9px}
+.rev li{flex-wrap:wrap}
+#gala{position:relative;overflow:hidden;min-height:max(560px,calc(100vh - 196px));text-align:center;padding:36px 16px 48px}
+#gala h2{text-shadow:0 3px 0 var(--wine);max-width:760px;margin:8px auto 0}
+#gala p{font-weight:600}
+.env{position:relative;width:min(300px,84vw);height:190px;margin:190px auto 34px;perspective:900px}
+.cover .env{margin-top:44px}
+.env>*{position:absolute;inset:0;border-radius:8px}
+.back{background:#e8b9a8}
+.card{background:#fff;color:var(--ink);inset:8px 12px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 10px 22px;transition:transform .6s cubic-bezier(.2,1.1,.3,1) .25s;visibility:hidden}
+.card b{font:400 clamp(20px,6vw,27px)/1.1 "Bowlby One",Impact,sans-serif;overflow-wrap:anywhere;max-height:92px;overflow:auto;padding:2px 4px;scrollbar-width:none}
+.front{background:#fff0e6;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding:14px}
+.front span{color:var(--deep);font-weight:800}
+.flap{background:#ffdccb;clip-path:polygon(0 0,100% 0,50% 64%);transform-origin:top;transition:transform .35s ease-in-out}
+.seal{inset:88px auto auto calc(50% - 27px)!important;width:54px;height:54px;border-radius:50%!important;background:var(--red);box-shadow:inset 0 0 0 5px #d94560,0 3px 0 var(--wine);transition:opacity .15s}
+.seal svg{width:100%;height:100%}
+.open .card{visibility:visible;transform:translateY(-168px)}
+.open .flap{transform:rotateX(180deg);z-index:-1}.open .seal{opacity:0}
+.env{z-index:0}
+.drum{animation:sh .16s linear infinite}
+@keyframes sh{25%{transform:translate(2px,-1px) rotate(.7deg)}75%{transform:translate(-2px,1px) rotate(-.7deg)}}
+.tally{max-width:560px;margin:0 auto 26px;text-align:left;background:var(--wine);border-radius:12px;padding:14px 18px}
+.tally div{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1.3fr) 24px;gap:10px;align-items:center;padding:4px 0;font-weight:600;overflow-wrap:anywhere}
+.tally i{display:block;height:14px;border-radius:4px;background:#ff9fae;transform-origin:left;animation:gr .6s ease-out both}
+.tally .w i{background:var(--sun)}
+@keyframes gr{from{transform:scaleX(0)}}
+.row.c{justify-content:center}
+.conf{position:absolute;top:-20px;width:10px;height:16px;pointer-events:none;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),760px) rotate(900deg)}}
+.pal{max-width:720px;margin:26px auto;background:var(--paper);color:var(--ink);border-radius:12px;padding:8px 20px;text-align:left}
+.pal li{flex-wrap:wrap}.pal li:last-child{border:0}
+.pal b{font:400 20px/1.15 "Bowlby One",Impact,sans-serif;color:var(--deep);overflow-wrap:anywhere}
+.head{display:block;border-radius:50%;object-fit:cover;aspect-ratio:1;background:#ffc9cf}
+.doll{position:relative;display:block;width:92px;max-width:100%;margin:0 auto 6px;padding-top:62px}
+.doll svg:first-child{display:block;width:100%}
+.doll .head{position:absolute;top:0;left:50%;width:70px;margin-left:-35px;border:3px solid #fff}
+.login{display:flex;gap:32px;align-items:center;flex-wrap:wrap}
+.login>div{flex:1 1 280px;max-width:520px}
+.login .doll{width:170px;padding-top:116px;margin:0}.login .doll .head{width:130px;margin-left:-65px;border-width:5px}
+#code{font-weight:800;font-size:22px;text-transform:uppercase}#le{min-height:26px;margin-top:8px;font-weight:600;color:var(--deep)}
+.login .x{margin-left:-10px}
+.ph{padding:0;border-radius:50%;width:60px;height:60px;flex:none;background:none}.ph .head{width:100%}
+#fl li{align-items:flex-start;padding:10px 0}.acts{display:flex;flex-wrap:wrap;margin-left:-10px}
+li small b{font-size:17px;color:var(--ink)}
+.tools{margin-top:16px}
+.mini{flex:none!important;width:34px;display:inline-block;vertical-align:middle}.mini .head{width:34px}
+.heads{display:flex;justify-content:center;flex:none!important}.heads .head{width:92px;border:3px solid #ffd23f}
+.heads.n2 .head{width:80px}.heads.n3 .head{width:68px}.heads.n4 .head{width:50px}.heads .head+.head{margin-left:-10px}
+.card .heads+b{font-size:clamp(17px,5vw,22px);max-height:52px}
+.pal .heads .head{width:46px;border-width:2px}
+.best{display:flex;justify-content:center;gap:14px;margin:22px 0 8px}.best .doll{width:130px;padding-top:88px;margin:0}.best .doll .head{width:98px;margin-left:-49px}
+dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);padding:20px;width:min(300px,calc(100vw - 32px))}
+dialog::backdrop{background:#36060fb3}
+#cf{position:relative;width:260px;height:260px;margin:12px 0;overflow:hidden;border-radius:50%;background:#eaa9b3;touch-action:none;cursor:grab}
+#ci{position:absolute;left:0;top:0;max-width:none;user-select:none}
+input[type=range]{padding:0;border:0;accent-color:var(--red);background:none}
+#sim{position:sticky;top:0;z-index:8;background:var(--sun);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center}
+#sim p{flex:0 1 auto;font-weight:600}#sim button{min-height:40px;padding:6px 14px;font-size:15px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;z-index:9}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+footer{text-align:center;padding:0 16px 28px}
+</style>
+</head>
+<body>
+<header class="curtain"><div class="val"></div><h1 id="title">Premios del grupo</h1></header>
+<nav aria-label="Secciones">
+<button data-v="montar">Preparar</button><button data-v="votar">Votar</button><button data-v="gala">Gala</button>
+</nav>
+<div id="sim" role="region" aria-label="Simulación" hidden><p><b>Simulación.</b> Los votos son inventados y no se guarda nada. Toca un muñeco que no haya votado, entra con el código DEMO y vota.</p><div class="row"><button class="alt" id="sa"></button><button id="sx">Salir</button></div></div>
+<main id="status">Cargando la votación…</main>
+
+<main id="montar" hidden>
+<h2>¿Quién compite y por qué?</h2>
+<p id="where"></p>
+<div class="row tools"><button class="sun" data-a="sim">Ver una simulación</button><button class="alt" id="im">Importar una copia</button></div>
+<form id="ft"><label>Nombre de la gala<input id="gt" maxlength="60" autocomplete="off"></label><button class="alt">Guardar nombre</button></form>
+<div class="two">
+<section><h3>Amigos</h3>
+<form id="ff"><label>Nombres, separados por comas<input id="fn" maxlength="400" autocomplete="off" placeholder="Ana, Luis, Marta"></label><button>Añadir</button></form>
+<ul id="fl"></ul>
+<div class="row tools"><button id="mk">Crear códigos</button><button class="alt" id="sc">Mostrar códigos</button><button class="alt" id="ca">Copiar todos</button></div></section>
+<section><h3>Categorías</h3>
+<form id="fc"><label>Nueva categoría<input id="cn" maxlength="90" autocomplete="off" placeholder="El que más tarde llega"></label><button>Añadir</button></form>
+<ul id="cl"></ul>
+<div class="sug" id="sug"><p>Ideas para añadir con un toque</p><div class="row" id="sl"></div></div></section>
+</div>
+<div class="go"><button id="gov">Ir a votar</button><p id="need"></p></div>
+</main>
+
+<main id="votar" hidden aria-live="polite"></main>
+<section id="gala" class="curtain" hidden aria-live="polite"></section>
+<input type="file" id="pf" accept="image/*" hidden>
+<dialog id="crop" aria-labelledby="cn2"><h3 id="cn2"></h3><p>Arrastra para centrar la cara.</p><div id="cf"><img id="ci" alt="" draggable="false"></div><label>Acercar<input type="range" id="cz" min="1" max="6" step=".01" value="1"></label><div class="row"><button id="cs">Guardar cara</button><button class="alt" id="cx">Cancelar</button></div></dialog>
+<footer><button class="x" id="lg" hidden></button></footer>
+<input type="file" id="jf" accept=".json,application/json" hidden>
+<div id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const IDEAS=['El que más tarde llega','El que nunca contesta los mensajes','El que cancela en el último momento','El más dramático','El rey o la reina de la fiesta','El que siempre tiene hambre','El que manda audios eternos','El que mejores consejos da','El que se ríe en el peor momento','El que siempre pierde algo'];
+// PUB lo lee todo el mundo; PRIV, solo quien organiza (lo imponen las reglas de firestore.rules).
+// tickets y votes se nombran con una huella del código, así que nadie los encuentra sin él.
+// votes guarda votos cifrados con la clave pública de config: solo secret/keys los abre.
+// live dice qué sobre toca y si está abierto: todos los móviles lo siguen a la vez.
+const PUB=['friends','cats','config','results','live'],PRIV=['codes','secret','tickets','votes'],COLS=[...PUB,...PRIV];
+const REAL=Object.fromEntries(COLS.map(c=>[c,new Map()]));
+let D=REAL,sim=null; // sim: durante la simulación, D es una copia en memoria y db queda apartada aquí
+const V=['montar','votar','gala'];
+let home=null,db=null,B=null,role='out',primed=false,shown=null,rolling=null,owner=false,loaded=false,busy=false,show=false,tt=0,run=0;
+let key=null,code='',tok='';   // de la persona que ha entrado; nunca se guardan
+// me: muñeco elegido; at: categoría actual
+let U={me:null,at:0,picks:{},done:false,had:false};
+// g: -1 portada, 0… = categoría, cats.length = palmarés; n cambia con cada apertura
+const LV=()=>D.live.get('main')||{g:-1};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const list=c=>[...D[c]].map(([id,d])=>({id,...d})).sort((a,b)=>(a.at||0)-(b.at||0)||(a.id<b.id?-1:1));
+const friend=id=>D.friends.has(id)?{id,...D.friends.get(id)}:null;
+const nameOf=id=>D.friends.get(id)?.name??'';
+const conf=()=>D.config.get('main')||{};
+const closed=()=>!!conf().closed;
+const tokOf=id=>D.codes.get(id)?.tok;
+const voted=id=>D.votes.has(tokOf(id));
+const ready=()=>D.friends.size>1&&D.cats.size>0&&!!conf().pub&&[...D.friends.values()].every(f=>f.has);
+const view=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:(home??=owner&&!ready()?'montar':'votar');return v==='montar'&&(sim||!owner)?(sim?'gala':'votar'):v};
+const go=v=>{if(location.hash.slice(1)===v)render();else location.hash=v;scrollTo(0,0)};
+const paint=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+const join=a=>new Intl.ListFormat('es').format(a);
+
+/* Cifrado */
+const te=new TextEncoder(),C=crypto.subtle;
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const RSA={name:'RSA-OAEP',hash:'SHA-256'},ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newCode=()=>{let s='';while(s.length<5){const n=rnd(1)[0];if(n<248)s+=ABC[n%31]}return s};
+async function derive(id,c){
+  const k=await C.importKey('raw',te.encode(c),'PBKDF2',false,['deriveBits']);
+  const b=await C.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode(id),iterations:100000},k,512);
+  return{key:b.slice(0,32),tok:[...new Uint8Array(b.slice(32))].map(x=>x.toString(16).padStart(2,'0')).join('')};
+}
+const aes=raw=>C.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+async function lock(raw,data){const iv=rnd(12);return{iv:b64(iv),d:b64(await C.encrypt({name:'AES-GCM',iv},await aes(raw),data))}}
+async function unlock(raw,o){return C.decrypt({name:'AES-GCM',iv:ub(o.iv)},await aes(raw),ub(o.d))}
+// Una clave por voto, envuelta dos veces: para quien organiza y para quien vota (así puede cambiarlo)
+async function seal(picks){
+  const raw=rnd(32),pub=await C.importKey('jwk',conf().pub,RSA,false,['encrypt']);
+  return{who:U.me,body:await lock(raw,te.encode(JSON.stringify({picks,code}))),box:b64(await C.encrypt(RSA,pub,raw)),own:await lock(key,raw),at:Date.now()};
+}
+const read=async(raw,v)=>JSON.parse(new TextDecoder().decode(await unlock(raw,v.body)));
+
+function toast(t,label,fn){
+  clearTimeout(tt);const e=$('toast');e.textContent=t;e.hidden=false;
+  if(fn){const b=document.createElement('button');b.className='sun';b.textContent=label;b.onclick=()=>{e.hidden=true;fn()};e.append(b)}
+  tt=setTimeout(()=>e.hidden=true,6000);
+}
+const target=()=>D;
+// ops: [colección, id, datos | null]
+async function write(ops){
+  const D=target();
+  if(db){
+    try{await Promise.race([db.commit(ops),wait(12000).then(()=>{throw 0})])}
+    catch{toast(owner?'No se pudo guardar. Comprueba la conexión y prueba otra vez.':'No se pudo guardar. Puede que no haya conexión o que las votaciones se acaben de cerrar.');return false}
+  }
+  for(const [c,id,d] of ops)d?D[c].set(id,d):D[c].delete(id);
+  if(!db&&D===REAL)try{localStorage.setItem('gala3',JSON.stringify(COLS.map(c=>[...D[c]])))}catch{toast('Este navegador no deja guardar más datos.')}
+  render();return true;
+}
+async function makeCodes(items){ // items: [id, datos del amigo]
+  const ops=[];
+  if(!conf().pub){
+    const k=await C.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
+    ops.push(['secret','keys',{priv:await C.exportKey('jwk',k.privateKey)}],['config','main',{...conf(),pub:await C.exportKey('jwk',k.publicKey)}]);
+  }
+  for(const [id,d] of items){const c=newCode(),t=(await derive(id,c)).tok;ops.push(['codes',id,{code:c,tok:t}],['tickets',t,{who:id}],['friends',id,{...d,has:true}])}
+  return ops;
+}
+
+/* Muñecos */
+const SH=['#2f7de1','#ffd23f','#1f9d78','#f07f2e','#7b4fc9','#e24a86','#19a7b8'],SK=['#f3c6a5','#d99c72','#a86a43','#f7d7bd'],HA=['#3a1d12','#6b3a1c','#17120f','#a4642b'];
+const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+function head(f){
+  if(f.photo?.startsWith('data:image/'))return `<img class="head" src="${esc(f.photo)}" alt="" draggable="false">`;
+  const h=hash(f.id),s=SK[h%4],k=HA[(h>>3)%4],n=(h>>6)%3;
+  const hair=['M12 46C8 12 92 12 88 46 74 30 40 26 12 46Z','M10 78C0 6 100 6 90 78L82 44C62 38 44 34 30 26 26 38 20 42 18 48Z','M14 42C10 26 22 8 36 14 46 0 62 6 66 12 84 8 92 28 86 42 66 28 34 28 14 42Z'][n];
+  return `<svg class="head" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#ffc9cf"/><circle cx="50" cy="54" r="36" fill="${s}"/><path d="${hair}" fill="${k}"/><circle cx="38" cy="55" r="4" fill="#36060f"/><circle cx="62" cy="55" r="4" fill="#36060f"/><path d="M38 69q12 11 24 0" fill="none" stroke="#36060f" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+}
+function doll(f){
+  const h=hash(f.id),c=SH[h%7],s=SK[h%4];
+  return `<span class="doll"><svg viewBox="0 0 120 88" aria-hidden="true"><path d="M44 56h14v30H40zM62 56h14l4 30H62z" fill="#4a0717"/><path d="M34 12Q12 22 14 48M86 12q22 10 20 36" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round"/><circle cx="14" cy="52" r="7.5" fill="${s}"/><circle cx="106" cy="52" r="7.5" fill="${s}"/><path d="M38 4h44q8 2 8 12l-6 48H36l-6-48q0-10 8-12Z" fill="${c}"/><path d="M66 4h16q8 2 8 12l-6 48H70Z" fill="#000" opacity=".12"/></svg>${head(f)}</span>`;
+}
+
+function render(){
+  if(!loaded)return;
+  const v=view();
+  // Al empezar la gala, los móviles que siguen en «Votar» pasan solos a verla
+  if(!owner&&v==='votar'&&closed()&&LV().g>=0)return go('gala');
+  $('status').hidden=true;
+  for(const x of V)$(x).hidden=x!==v;
+  document.querySelectorAll('nav button').forEach(b=>{b.hidden=b.dataset.v==='montar'&&(sim||!owner);b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+  $('sim').hidden=!sim;$('sa').textContent=owner?'Ver como un amigo':'Ver como organizas tú';
+  const t=conf().title||'Premios del grupo';
+  $('title').textContent=t;
+  if(document.activeElement!==$('gt')&&!$('gt').dataset.dirty)$('gt').value=t;
+  $('lg').hidden=!!sim||!B||busyRole;$('lg').textContent=role==='out'?'Entrar como organizador':role==='free'?'Quiero organizar esta votación':'Cerrar sesión';
+  ({montar,votar,gala})[v]();primed=true;
+}
+
+function montar(){
+  const f=list('friends'),c=list('cats'),no=f.filter(x=>!x.has||!D.codes.has(x.id)).length;
+  $('where').textContent=closed()?'Las votaciones están cerradas. Puedes reabrirlas desde la gala.':'Pon una cara a cada muñeco y reparte los códigos: cada persona entra solo con el suyo.';
+  $('im').hidden=!!f.length;
+  $('mk').hidden=!no;$('mk').textContent=no===1?'Crear el código que falta':`Crear ${no} códigos`;
+  $('sc').hidden=$('ca').hidden=!f.length||no===f.length;$('sc').textContent=show?'Ocultar códigos':'Mostrar códigos';
+  paint($('fl'),f.map(x=>{
+    const i=esc(x.id),n=esc(x.name),k=D.codes.get(x.id)?.code;
+    return `<li><button class="ph" data-a="photo" data-id="${i}" aria-label="${x.photo?'Cambiar':'Poner'} la foto de ${n}">${head(x)}</button><span>${n}<small>${voted(x.id)?'Ya ha votado':'Aún no ha votado'}${k&&show?`. Código <b>${esc(k)}</b>`:''}</small><span class="acts"><button class="x" data-a="photo" data-id="${i}">${x.photo?'Cambiar foto':'Poner foto'}</button>${k?`<button class="x" data-a="copy1" data-id="${i}">Copiar código</button><button class="x" data-a="recode" data-id="${i}">Código nuevo</button>`:''}<button class="x" data-a="delf" data-id="${i}">Quitar</button></span></span></li>`}).join('')||'<li class="empty">Apunta aquí al grupo. Hacen falta al menos dos.</li>');
+  paint($('cl'),c.map(x=>`<li><span>${esc(x.name)}</span><button class="x" data-a="delc" data-id="${esc(x.id)}" aria-label="Quitar ${esc(x.name)}">Quitar</button></li>`).join('')||'<li class="empty">Todavía no hay categorías. Escribe una o elige una idea.</li>');
+  const left=IDEAS.filter(i=>!c.some(x=>x.name===i));
+  $('sug').hidden=!left.length;
+  paint($('sl'),left.map(i=>`<button class="alt" data-a="idea" data-id="${esc(i)}">${esc(i)}</button>`).join(''));
+  $('gov').disabled=!ready();
+  $('need').textContent=ready()?'':f.length<2?'Añade al menos dos amigos.':!c.length?'Añade al menos una categoría.':'Faltan códigos por crear.';
+}
+
+function votar(){
+  const el=$('votar'),f=list('friends'),c=list('cats'),m=friend(U.me),out=h=>paint(el,h);
+  if(closed()){leave();return out('<h2>Votaciones cerradas</h2><p>Ya no se puede votar ni cambiar el voto. Toca abrir los sobres.</p><div class="go"><button data-a="nav" data-id="gala">Ir a la gala</button></div>')}
+  if(!ready())return out(owner?'<h2>Aún no se puede votar</h2><p>Faltan amigos, categorías o códigos.</p><div class="go"><button data-a="nav" data-id="montar">Preparar la votación</button></div>':'<h2>Aún no se puede votar</h2><p>Quien organiza está preparando la votación. Esta página se actualizará sola.</p>');
+  if(!m){
+    leave();
+    return out(`<h2>¿Quién eres?</h2><p>Toca tu muñeco y entra con tu código.</p><div class="names">${f.map(x=>`<button data-a="me" data-id="${esc(x.id)}">${doll(x)}${esc(x.name)}${voted(x.id)?'<small>Ya ha votado</small>':''}</button>`).join('')}</div>`)}
+  if(!key)
+    return out(`<div class="login">${doll(m)}<div><h2>Hola, ${esc(m.name)}</h2><form id="lf"><label>Tu código<input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${sim?'DEMO':''}"></label><button>Entrar</button></form><p id="le" role="alert"></p><button class="x" data-a="exit">No soy ${esc(m.name)}</button></div></div>`);
+  if(U.done)
+    return out(`<div class="login">${doll(m)}<div><h2>Tu voto está en la urna</h2><p>Puedes cambiarlo hasta que se cierren las votaciones. Solo cuenta el último.</p><div class="go"><button class="alt" data-a="again">Cambiar mi voto</button><button data-a="exit">Salir</button></div></div></div>`);
+  if(U.at<c.length){
+    const k=c[U.at];
+    return out(`<p>Vota ${esc(m.name)}. Categoría ${U.at+1} de ${c.length}</p><div class="bar"><i style="width:${(U.at+1)/c.length*100}%"></i></div><h2>${esc(k.name)}</h2><div class="names">${f.filter(x=>x.id!==U.me).map(x=>`<button data-a="pick" data-id="${esc(x.id)}" aria-pressed="${U.picks[k.id]===x.id}">${doll(x)}${esc(x.name)}</button>`).join('')}</div><div class="go"><button class="alt" data-a="prev">${U.at?'Anterior':'Salir'}</button></div>`)}
+  out(`<h2>${U.had?'Este es tu voto':'Repasa tu voto'}, ${esc(m.name)}</h2><ul class="rev">${c.map((k,i)=>{const p=friend(U.picks[k.id]);return `<li>${p?`<span class="mini">${head(p)}</span>`:''}<span><small>${esc(k.name)}</small>${p?esc(p.name):'Falta elegir'}</span><button class="x" data-a="edit" data-id="${i}">${p?'Cambiar':'Elegir'}</button></li>`}).join('')}</ul>${full()?'':'<p>Elige a alguien en todas las categorías para guardar tu voto.</p>'}<div class="go"><button data-a="cast" ${full()?'':'disabled'}>${U.had?'Guardar los cambios':'Meter en la urna'}</button><button class="alt" data-a="exit">Salir sin guardar</button></div>`);
+}
+// No hay voto en blanco: cada categoría necesita a alguien de la lista que no sea quien vota
+const full=()=>[...D.cats.keys()].every(k=>U.picks[k]!==U.me&&D.friends.has(U.picks[k]));
+function leave(){U.me=null;U.at=0;U.picks={};U.done=U.had=U.fix=false;key=null;code=tok=''}
+async function login(){
+  const c=$('code').value.trim().toUpperCase(),me=U.me,m=friend(me);if(!c||busy)return;
+  busy=true;$('le').textContent='Comprobando…';
+  try{
+    const d=await derive(me,c);
+    if(U.me!==me)return;
+    const t=db?await db.one('tickets',d.tok):D.tickets.get(d.tok);
+    if(U.me!==me)return;
+    if(t?.who!==me){$('le').textContent='Ese código no es el de este muñeco. Revísalo y prueba otra vez.';$('code').select();return}
+    const v=db?await db.one('votes',d.tok):D.votes.get(d.tok);let p={},had=false;
+    if(v?.own)try{p=(await read(await unlock(d.key,v.own),v)).picks||{};had=true}catch{}
+    if(U.me!==me)return;
+    key=d.key;code=c;tok=d.tok;U.picks=p;U.had=had;U.at=had?D.cats.size:0;
+    render();scrollTo(0,0);
+  }catch{if($('le'))$('le').textContent='No se pudo comprobar. Mira tu conexión y prueba otra vez.'}
+  finally{busy=false}
+}
+
+// Primero se cierra (las reglas ya no aceptan votos), luego se cuentan los que hayan llegado
+// y se guarda una copia que solo lee quien organiza
+async function closeVote(){
+  if(busy)return;busy=true;
+  try{
+    if(!await write([['live','main',null],['results','main',null],['secret','box',null],['config','main',{...conf(),closed:true}]]))return;
+    if(db)await wait(1200);
+    const priv=await C.importKey('jwk',D.secret.get('keys').priv,RSA,false,['decrypt']),votes={};let bad=0;
+    for(const [id,k] of D.codes){
+      const v=D.votes.get(k.tok);if(!v||!D.friends.has(id))continue;
+      try{const o=await read(await C.decrypt(RSA,priv,ub(v.box)),v);if(o.code!==k.code)throw 0;votes[id]=o.picks}catch{bad++}
+    }
+    if(await write([['secret','box',{votes}]]))toast(bad?`Votaciones cerradas. ${bad===1?'Se ha descartado 1 voto':`Se han descartado ${bad} votos`} sin código válido.`:'Votaciones cerradas.');
+  }finally{busy=false}
+}
+const box=()=>D.secret.get('box')?.votes||{};
+function result(k){
+  const n={};
+  for(const [voter,p] of Object.entries(box())){const w=p?.[k.id];if(w&&w!==voter&&D.friends.has(w)&&D.friends.has(voter))n[w]=(n[w]||0)+1}
+  const rows=Object.entries(n).map(([id,v])=>({id,v})).sort((a,b)=>b.v-a.v);
+  return{rows,win:rows.filter(r=>r.v===rows[0].v)};
+}
+const names=w=>w.length?join(w.map(r=>nameOf(r.id))):'Desierto';
+const votes=n=>n===1?'1 voto':n+' votos';
+const heads=w=>`<span class="heads n${Math.min(w.length,4)}">${w.slice(0,6).map(r=>friend(r.id)).filter(Boolean).map(head).join('')}</span>`;
+function pal(rs){ // rs: [{name, win:[{id}], v}]
+  const n={};rs.forEach(r=>r.win.forEach(w=>n[w.id]=(n[w.id]||0)+1));
+  const top=Math.max(0,...Object.values(n)),best=Object.keys(n).filter(x=>n[x]===top).map(id=>({id}));
+  return `<h2>Palmarés</h2>${top>1?`<div class="best">${best.slice(0,3).map(b=>friend(b.id)).filter(Boolean).map(doll).join('')}</div><p>Quien más premios se lleva: ${esc(names(best))}, con ${top}.</p>`:''}<ul class="pal">${rs.map(r=>`<li>${r.win.length?heads(r.win):''}<span><small>${esc(r.name)}</small><b>${esc(names(r.win))}</b>${r.v?`<small>${esc(votes(r.v))+(r.win.length>1?' cada uno':'')}</small>`:''}</span></li>`).join('')}</ul>`;
+}
+
+let gkey='';
+const follow='Deja esta página abierta: los sobres se abrirán aquí a la vez que en el móvil de quien organiza.';
+function gala(force){
+  const el=$('gala'),c=list('cats'),n=D.friends.size,got=[...D.friends.keys()].filter(voted).length,L=LV(),g=Math.min(L.g,c.length),k=c[g];
+  if(closed()&&k&&L.open&&shown!==L.n){
+    // Quien llega con el sobre ya abierto lo ve abierto; los demás, con redoble
+    if(!primed||calm())shown=L.n;else{if(rolling!==L.n)drum(L,k,c.length);return}
+  }
+  const counted=D.secret.has('box'),k0=JSON.stringify([owner,L,c,closed()||got,counted,[...D.friends],closed(),D.results.get('main')]);
+  if(force!==true&&k0===gkey)return;gkey=k0;run++;rolling=null;
+  el.classList.toggle('cover',!closed()||g<0);
+  if(closed())awake();
+  const cover=(h,p,b)=>{el.innerHTML=`<h2>${h}</h2><p>${p}</p>${env('Los ganadores')}<div class="row c">${b}</div>`};
+  if(!closed())return owner
+    ?cover('Los sobres siguen cerrados',`Han votado ${got} de ${n}. Para empezar la gala hay que cerrar las votaciones.`,`<button class="sun" data-a="close" ${got&&c.length?'':'disabled'}>Cerrar las votaciones</button>${sim?'':'<button class="alt" data-a="sim">Ver una simulación</button>'}`)
+    :cover('Los sobres siguen cerrados','La gala empezará cuando se cierren las votaciones. '+follow,'<button class="sun" data-a="nav" data-id="votar">Ir a votar</button>');
+  if(g<0||!c.length){
+    if(!owner)return cover('La gala está a punto de empezar',follow,'');
+    const again='<button class="alt" data-a="reopen">Reabrir votaciones</button>';
+    if(!counted)return cover('Contando los votos…','Si tarda más de unos segundos, reabre las votaciones y ciérralas otra vez.',again);
+    const b=Object.keys(box()).length;
+    return cover('Todo listo para abrir los sobres',`${b===1?'Cuenta 1 voto':`Cuentan ${b} votos`}. Pide a todos que abran la página: cada sobre se abrirá a la vez en su móvil.`,(c.length?'<button class="sun" data-a="g" data-id="0">Empezar la gala</button>':'')+again)}
+  if(g===c.length){
+    el.innerHTML=pal(D.results.get('main')?.rows||[])+(owner?'<div class="row c"><button class="sun" data-a="copy">Copiar resultados</button><button class="alt" data-a="g" data-id="-1">Repetir la gala</button><button class="alt" data-a="reopen">Reabrir votaciones</button><button class="alt" data-a="reset">Empezar de cero</button></div>':'');
+    return confetti()}
+  sheet(L,k,c.length);
+}
+function sheet(L,k,n){
+  const r=L.r||{rows:[],win:[]},o=L.open&&shown===L.n;
+  $('gala').innerHTML=`<p>Sobre ${L.g+1} de ${n}</p><h2>${esc(k.name)}</h2>${env(o?'':'¿Quién será?',o,r)}${o&&r.rows.length?`<div class="tally">${r.rows.filter(x=>friend(x.id)).map(x=>`<div class="${x.v===r.rows[0].v?'w':''}"><span class="mini">${head(friend(x.id))}</span><span>${esc(nameOf(x.id))}</span><i style="width:${x.v/r.rows[0].v*100}%"></i><span>${x.v}</span></div>`).join('')}</div>`:''}${owner?`<div class="row c">${o?`<button class="sun" id="gn" data-a="g" data-id="${L.g+1}">${L.g===n-1?'Ver el palmarés':'Siguiente sobre'}</button>`:`<button class="sun" id="gn" data-a="open" ${L.open?'disabled':''}>Abrir el sobre</button>`}</div>`:''}`;
+}
+function env(t,open,r){
+  return `<div class="env ${open?'open':''}" id="env"><div class="back"></div><div class="card">${open?`<span>${r.win.length>1?'Empate entre':r.win.length?'El premio es para':'Sin votos'}</span>${r.win.length?heads(r.win):''}<b>${esc(names(r.win))}</b>`:''}</div><div class="front"><span id="et">${esc(t)}</span></div><div class="flap"></div><div class="seal"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="M27 13l4 9 10 1-7.5 6.5 2 10L27 34l-8.5 5.5 2-10L13 23l10-1z" fill="#ffdfe0"/></svg></div></div>`;
+}
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function drum(L,k,n){
+  const mine=++run,f=list('friends');rolling=L.n;
+  $('gala').classList.remove('cover');sheet(L,k,n);$('env').classList.add('drum');
+  for(let i=0;i<15;i++){const x=f[i%f.length];$('et').innerHTML=`<span class="mini">${head(x)}</span> ${esc(x.name)}…`;await wait(70+i*9);if(mine!==run)return}
+  // Se pinta abierto, se cierra y se reabre para que la solapa y la tarjeta se animen
+  shown=L.n;gala(true);
+  const e=$('env');if(!e)return;e.classList.remove('open');e.offsetWidth;e.classList.add('open');
+  $('gn')?.focus({preventScroll:true});
+  if(L.r?.rows.length)confetti();
+}
+// La pantalla no se apaga durante la gala, si el móvil lo permite
+let wl=null;
+async function awake(){if(wl||document.hidden||!navigator.wakeLock)return;try{wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}catch{wl=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded&&closed()&&view()==='gala')awake()});
+function confetti(){
+  if(calm()||view()!=='gala')return;
+  const cs=['#ffd23f','#ffdfe0','#fff','#ff9fae'];
+  for(let i=0;i<60;i++){const d=document.createElement('i');d.className='conf';d.style.cssText=`left:${Math.random()*100}%;background:${cs[i%4]};--dx:${Math.random()*160-80}px;animation-delay:${Math.random()*.7}s;animation-duration:${2+Math.random()*1.6}s`;d.onanimationend=()=>d.remove();$('gala').append(d)}
+}
+
+/* Simulación: mismas pantallas con votos inventados, sin tocar los datos reales */
+async function simulate(){
+  if(busy||sim||!owner)return;busy=true;toast('Preparando la simulación…');
+  const S=Object.fromEntries(COLS.map(c=>[c,new Map()])),old=D;
+  for(const c of ['friends','cats'])S[c]=structuredClone(REAL[c]);
+  if(S.friends.size<2)['Ana','Luis','Marta','Pablo','Sofía','Diego'].forEach((name,i)=>S.friends.set('demo'+i,{name,at:i}));
+  if(!S.cats.size)IDEAS.slice(0,5).forEach((name,i)=>S.cats.set('demo'+i,{name,at:i}));
+  try{
+    const k=await C.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
+    S.secret.set('keys',{priv:await C.exportKey('jwk',k.privateKey)});
+    S.config.set('main',{title:REAL.config.get('main')?.title||'Premios del grupo',pub:await C.exportKey('jwk',k.publicKey)});
+    const ids=[...S.friends.keys()],mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+    // En cada categoría hay unos pocos favoritos, para que el recuento parezca de verdad
+    const fav=new Map([...S.cats.keys()].map(c=>[c,mix(ids).slice(0,4)]));
+    leave();const keys={};
+    for(const id of ids){const d=await derive(id,'DEMO');keys[id]=d;S.codes.set(id,{code:'DEMO',tok:d.tok});S.tickets.set(d.tok,{who:id});S.friends.set(id,{...S.friends.get(id),has:true})}
+    sim={db};db=null;D=S;
+    // Unos cuantos quedan sin votar para poder probarlo desde cero
+    for(const id of ids.slice(Math.min(3,ids.length-1))){
+      const picks={};
+      for(const [c,f] of fav){const o=f.filter(x=>x!==id),n=Math.random();picks[c]=o[n<.5?0:n<.77?1:2]??o[0]}
+      U.me=id;key=keys[id].key;code='DEMO';S.votes.set(keys[id].tok,await seal(picks));
+    }
+  }catch{if(sim)db=sim.db;sim=null;D=old;toast('No se pudo preparar la simulación. Prueba otra vez.')}
+  finally{leave();busy=false}
+  if(sim){simSwap();go('votar')}else render();
+}
+// Al cambiar de datos se anulan el redoble en marcha y el «Deshacer» pendiente
+function simSwap(){run++;gkey='';rolling=null;leave();clearTimeout(tt);$('toast').hidden=true}
+$('sx').onclick=()=>{if(busy||!sim)return;db=sim.db;D=REAL;sim=null;owner=true;simSwap();go('montar')};
+$('sa').onclick=()=>{if(busy||!sim)return;owner=!owner;simSwap();render();scrollTo(0,0)};
+
+/* Recorte de la foto */
+const K={id:null,x:0,y:0,b:1,z:1,url:''},SZ=260;
+function fit(){
+  const im=$('ci'),z=K.b*K.z,w=im.naturalWidth*z,h=im.naturalHeight*z;
+  K.x=Math.min(0,Math.max(SZ-w,K.x));K.y=Math.min(0,Math.max(SZ-h,K.y));
+  im.style.cssText=`width:${w}px;height:${h}px;transform:translate(${K.x}px,${K.y}px)`;
+}
+$('pf').onchange=()=>{
+  const file=$('pf').files[0];$('pf').value='';if(!file)return;
+  URL.revokeObjectURL(K.url);K.url=URL.createObjectURL(file);
+  const im=$('ci');
+  im.onload=()=>{K.b=SZ/Math.min(im.naturalWidth,im.naturalHeight);$('cz').value=1;K.z=1;K.x=(SZ-im.naturalWidth*K.b)/2;K.y=(SZ-im.naturalHeight*K.b)/3;fit();$('cn2').textContent='La cara de '+nameOf(K.id);$('crop').showModal()};
+  im.onerror=()=>toast('No se puede abrir esa imagen. Prueba con una JPG o PNG.');
+  im.src=K.url;
+};
+$('cz').oninput=()=>{const z=+$('cz').value,r=z/K.z;K.x=SZ/2-(SZ/2-K.x)*r;K.y=SZ/2-(SZ/2-K.y)*r;K.z=z;fit()};
+$('cf').onpointerdown=e=>{K.p=[e.clientX-K.x,e.clientY-K.y];$('cf').setPointerCapture(e.pointerId)};
+$('cf').onpointermove=e=>{if(K.p){K.x=e.clientX-K.p[0];K.y=e.clientY-K.p[1];fit()}};
+$('cf').onpointerup=$('cf').onpointercancel=()=>{K.p=null};
+$('cx').onclick=()=>$('crop').close();
+$('cs').onclick=async()=>{
+  const b=$('cs'),z=K.b*K.z,cv=document.createElement('canvas');cv.width=cv.height=320;
+  cv.getContext('2d').drawImage($('ci'),-K.x/z,-K.y/z,SZ/z,SZ/z,0,0,320,320);
+  b.disabled=true;b.textContent='Guardando…';
+  try{
+    await write([['friends',K.id,{...D.friends.get(K.id),photo:cv.toDataURL('image/jpeg',.82)}]]);
+  }catch(e){toast('No se pudo guardar la foto. Prueba otra vez.')}
+  $('crop').close();b.disabled=false;b.textContent='Guardar cara';
+};
+
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast('Este navegador no deja copiar. Selecciona el texto y cópialo a mano.')}};
+const docs=id=>[['codes',id],['friends',id],['tickets',tokOf(id)],['votes',tokOf(id)]].filter(([c,i])=>D[c].has(i)).map(([c,i])=>[c,i,D[c].get(i)]);
+const gone=o=>o.map(([c,i])=>[c,i,null]);
+const A={
+  nav:id=>go(id),
+  idea:id=>write([['cats',uid(),{name:id,at:Date.now()}]]),
+  delc:async id=>{const d=D.cats.get(id);if(await write([['cats',id,null]]))toast('Categoría quitada.','Deshacer',()=>write([['cats',id,d]]))},
+  delf:async id=>{const old=docs(id),n=nameOf(id);if(await write(gone(old)))toast(n+' ya no está en la lista.','Deshacer',()=>write(old))},
+  photo:id=>{K.id=id;$('pf').click()},
+  copy1:id=>copy(`${nameOf(id)}, tu código para votar en «${$('title').textContent}» es ${D.codes.get(id).code}. No se lo enseñes a nadie.${B?' Vota aquí: '+location.origin+location.pathname:''}`,'Código de '+nameOf(id)+' copiado.'),
+  // Cambiar el código anula el voto hecho con el anterior
+  recode:async id=>{if(busy)return;busy=true;try{
+    const old=docs(id),had=voted(id),ops=await makeCodes([[id,D.friends.get(id)]]),fresh=ops.filter(o=>o[0]==='tickets');
+    if(await write([...gone(old.filter(o=>o[0]==='tickets'||o[0]==='votes')),...ops]))toast(had?'Código nuevo creado. Su voto anterior se ha anulado.':'Código nuevo creado.','Deshacer',()=>write([...gone(fresh),...old]))}finally{busy=false}},
+  me:id=>{leave();U.me=id;votar();scrollTo(0,0);$('code')?.focus()},
+  exit:()=>{leave();votar();scrollTo(0,0)},
+  again:()=>{U.done=false;U.had=true;U.at=D.cats.size;votar();scrollTo(0,0)},
+  pick:id=>{U.picks[list('cats')[U.at].id]=id;step()},
+  prev:()=>{if(U.at)U.at--;else leave();votar()},
+  edit:i=>{U.at=+i;U.fix=true;votar();scrollTo(0,0)},
+  cast:async()=>{if(busy||closed()||!full())return votar();busy=true;
+    try{if(await write([['votes',tok,await seal(U.picks)]])){U.done=true;votar();scrollTo(0,0)}}finally{busy=false}},
+  sim:simulate,
+  close:closeVote,
+  reopen:async()=>{if(await write([['config','main',{...conf(),closed:false}],['live','main',null],['results','main',null],['secret','box',null]]))toast('Votaciones abiertas otra vez. Los votos se conservan.')},
+  g:async i=>{if(busy)return;busy=true;try{
+    const c=list('cats'),ops=[['live','main',{g:+i}]];
+    // El palmarés se comparte solo cuando ya se han abierto todos los sobres
+    if(+i===c.length)ops.push(['results','main',{rows:c.map(k=>{const r=result(k);return{name:k.name,win:r.win.map(w=>({id:w.id})),v:r.rows[0]?.v||0}})}]);
+    if(await write(ops))$('gn')?.focus({preventScroll:true})}finally{busy=false}},
+  open:async()=>{const g=LV().g,k=list('cats')[g];if(busy||!k)return;busy=true;$('gn').disabled=true;
+    try{if(!await write([['live','main',{g,open:true,n:uid(),r:result(k)}]]))$('gn').disabled=false}finally{busy=false}},
+  copy:()=>copy($('title').textContent+'\n'+list('cats').map(k=>k.name+': '+names(result(k).win)).join('\n'),'Resultados copiados. Pégalos en el grupo.'),
+  reset:async()=>{const old=[...[...D.votes].map(([id,v])=>['votes',id,v]),['secret','box',D.secret.get('box')||null],['results','main',D.results.get('main')||null],['live','main',D.live.get('main')||null],['config','main',conf()]];
+    if(await write([...old.slice(0,-1).map(([c,id])=>[c,id,null]),['config','main',{...conf(),closed:false}]]))toast('Urna vacía y votaciones abiertas.','Deshacer',()=>write(old))}
+};
+function step(){U.at=U.fix?D.cats.size:U.at+1;U.fix=false;votar();scrollTo(0,0)}
+
+addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v)go(b.dataset.v);else if(b.dataset.a)A[b.dataset.a](b.dataset.id);
+});
+addEventListener('submit',e=>{if(e.target.id==='lf'){e.preventDefault();login()}});
+$('gov').onclick=()=>go('votar');
+$('sc').onclick=()=>{show=!show;montar()};
+$('ca').onclick=()=>copy(list('friends').filter(x=>D.codes.has(x.id)).map(x=>x.name+': '+D.codes.get(x.id).code).join('\n'),'Lista de códigos copiada. Envía a cada persona solo el suyo.');
+$('mk').onclick=async()=>{if(busy)return;busy=true;$('mk').disabled=true;$('mk').textContent='Creando códigos…';
+  try{if(await write(await makeCodes(list('friends').filter(x=>!x.has||!D.codes.has(x.id)).map(({id,...d})=>[id,d])))){show=true;toast('Códigos creados.')}}
+  finally{busy=false;$('mk').disabled=false;render()}};
+$('im').onclick=()=>$('jf').click();
+$('jf').onchange=async()=>{
+  const file=$('jf').files[0];$('jf').value='';if(!file||busy)return;busy=true;
+  try{
+    const o=JSON.parse(await file.text()),now=Date.now(),have=new Set(list('cats').map(x=>x.name));
+    const f=o.friends.map((x,i)=>[uid(),{name:String(x.name).slice(0,40),at:now+i,...(/^data:image\/jpeg;base64,/.test(x.photo)&&x.photo.length<200000?{photo:x.photo}:{})}]);
+    const ops=[...await makeCodes(f),...o.cats.filter(n=>!have.has(n)).map((n,i)=>['cats',uid(),{name:String(n).slice(0,90),at:now+i}])];
+    if(await write(ops))toast(`Copia importada: ${f.length} amigos con su código.`);
+  }catch{toast('Ese archivo no es una copia válida.')}finally{busy=false}
+};
+$('lg').onclick=async()=>{
+  try{
+    if(role==='out')await db.signIn();
+    else if(role==='free'){await db.claim();setRole('owner')}
+    else await db.signOut();
+  }catch(e){if(!/popup-closed|cancelled-popup/.test(e?.code))toast('No se pudo entrar. Abre la página en Chrome o Safari y prueba otra vez.')}
+};
+$('gt').oninput=()=>{$('gt').dataset.dirty=1};
+$('ft').onsubmit=async e=>{e.preventDefault();const t=$('gt').value.trim();if(t&&await write([['config','main',{...conf(),title:t}]])){delete $('gt').dataset.dirty;toast('Nombre guardado.')}};
+$('ff').onsubmit=async e=>{e.preventDefault();if(busy)return;
+  const have=new Set(list('friends').map(x=>x.name.toLowerCase())),add=[];
+  for(const p of $('fn').value.split(/[,;\n]/)){const n=p.trim().slice(0,40);if(n&&!have.has(n.toLowerCase())){have.add(n.toLowerCase());add.push([uid(),{name:n,at:Date.now()+add.length}])}}
+  if(!add.length){if($('fn').value.trim())toast('Ese nombre ya está en la lista.');return}
+  busy=true;try{if(await write(await makeCodes(add))){$('fn').value='';$('fn').focus()}}finally{busy=false}};
+$('fc').onsubmit=async e=>{e.preventDefault();const n=$('cn').value.trim();if(!n)return;
+  if(list('cats').some(x=>x.name.toLowerCase()===n.toLowerCase()))return toast('Esa categoría ya existe.');
+  if(await write([['cats',uid(),{name:n,at:Date.now()}]])){$('cn').value='';$('cn').focus()}};
+addEventListener('hashchange',render);
+
+// Los datos llegan a REAL aunque haya una simulación en marcha
+function sub(cols,done){
+  const got=new Set();
+  const offs=cols.map(c=>B.watch(c,m=>{REAL[c]=m;got.add(c);if(got.size===cols.length){done?.();done=null;if(loaded&&!sim)render()}},
+    ()=>{if(!loaded)$('status').textContent='No se han podido cargar los datos. Recarga la página para probar otra vez.'}));
+  return()=>offs.forEach(f=>f());
+}
+let off=null,busyRole=true;
+function setRole(r){
+  role=r;busyRole=false;off?.();off=null;
+  if(sim)$('sx').onclick();
+  if(r==='owner')off=sub(PRIV,()=>{owner=true;if(!ready())home='montar'});
+  else{owner=false;for(const c of PRIV)REAL[c]=new Map();if(r==='other')toast('Esta cuenta no es la que organiza la votación.')}
+  render();
+}
+async function start(){
+  if(!window.FIREBASE){
+    if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){$('status').textContent='Falta conectar la base de datos en config.js.';return}
+    owner=true;busyRole=false;
+    try{(JSON.parse(localStorage.getItem('gala3'))||[]).forEach((r,i)=>REAL[COLS[i]]=new Map(r))}catch{}
+    loaded=true;return render();
+  }
+  setTimeout(()=>{if(!loaded)$('status').textContent='Está tardando en conectar. Comprueba tu conexión.'},10000);
+  try{db=B=await import('./backend.js')}catch{$('status').textContent='No se pudo conectar. Recarga la página para probar otra vez.';return}
+  sub(PUB,()=>{loaded=true});
+  B.onRole(setRole);
+}
+start();
+}
+</script>
+</body>
+</html>
